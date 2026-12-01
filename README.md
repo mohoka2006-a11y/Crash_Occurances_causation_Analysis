@@ -76,7 +76,7 @@ The work is split into **four independent tracks**. Each team member took the *s
 **Severity:** Low 669,299 · Medium 328,582 · High 2,108 · Unknown 11.
 
 ### Analysis
-Descriptive statistics → 10 exploratory questions (severity, hour, weekday, month, factor, vehicle type, road user) → Spearman correlation → Chi-Square tests with Cramér's V.
+Descriptive statistics → 9 exploratory questions (severity, hour, weekday, month, factor, vehicle type, road user) 
 
 ### Key insights
 - **66.9%** of collisions have no injuries or deaths; ≈0.2% are fatal.
@@ -84,7 +84,6 @@ Descriptive statistics → 10 exploratory questions (severity, hour, weekday, mo
 - **Bicycles** (82.8%) and **motorcycles** (66.2%) have the highest injury-crash share; motorcycles also have the highest fatal share (1.96%).
 - **Motorists** suffer the most injuries (310,399); **pedestrians** the most deaths (1,002 vs 897 motorists, 169 cyclists).
 - *Lost Consciousness* and *Illness* have the highest fatal rates, but on small samples; *Unsafe Speed* has the most fatal crashes (346).
-- Statistically significant tests have **tiny effect sizes** (borough vs injury V ≈ 0.03; weekday vs injury V ≈ 0.005). Daily volume vs injury share: ρ = −0.55.
 
 ### Streamlit Dashboard
 
