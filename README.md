@@ -61,7 +61,7 @@ The work is split into **four independent tracks**. Each team member took the *s
 ## Python
 
 📁 `Python/Code File/NYC Analysis 2018-2026.ipynb` · Pandas, GeoPandas, SciPy, Statsmodels, Matplotlib
-📥 [Download Python Notebook](https://raw.githubusercontent.com/mohoka2006-a11y/Crash_Occurances_causation_Analysis/refs/heads/main/Python/Code%20File/NYC%20Analysis%202018-2026.ipynb)
+📥 [View Python Notebook](https://github.com/mohoka2006-a11y/Crash_Occurances_causation_Analysis/blob/main/Python/Code%20File/NYC%20Analysis%202018-2026.ipynb)
 
 ### Cleaning
 | Step | Result |
