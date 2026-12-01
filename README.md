@@ -36,7 +36,7 @@ The work is split into **four independent tracks**. Each team member took the *s
 | [Python](#python) | Pandas · GeoPandas · SciPy · Statsmodels | ✅ Complete |
 | [SQL](#sql) | SQL Server (T-SQL) | ✅ Complete |
 | [Tableau](#tableau) | Tableau, multi-page dashboard | ✅ Complete |
-| [Power BI](#power-bi) | Power BI | 🚧 In progress |
+| [Power BI](#power-bi) | Power BI | ✅ Complete |
 
 > The analysis finds patterns and associations. It does **not** prove legal responsibility or causation.
 
@@ -176,9 +176,382 @@ Five tables connected with Tableau *relationships* (each measure keeps its own g
 
 ---
 
-## Power BI
+## Power BI Documentation — NYC Motor Vehicle Collisions
 
-🚧 **In progress.** Plan: import `dbo.vw_nyc_crashes_clean`, build the model and DAX measures (distinct collisions, injuries, fatalities), and publish a report whose KPIs match the other tracks. Screenshots and insights will be added when complete.
+1. Overview
+
+This document describes the Power BI component of Crash Occurrences &
+Causation of Traffic Accidents, a NYC Motor Vehicle Collisions data
+analytics project.
+
+The project uses police-reported collision records to explore when,
+where, and how collisions occur, and the reported injury and fatality
+outcomes. Power BI complements the project’s Python, SQL Server, and
+Tableau work with interactive reporting.
+
+Interpretation: the analysis identifies descriptive patterns and
+associations. It does not prove legal responsibility or causation.
+
+2. Data Source and Scope
+
+-   Source: NYC Open Data — Motor Vehicle Collisions: Crashes
+-   Provider: New York City Police Department (NYPD).
+-   Documented project snapshot: 1,000,000 collision records and
+    1,799,870 vehicle records.
+-   Date coverage of that snapshot: 2018-07-04 to 2026-11-06; 2026 is a
+    partial year.
+-   Crash-table grain: one row represents one collision.
+-   Vehicle-table grain: one row represents one vehicle record
+    associated with a collision.
+
+The source is preliminary and may be amended. For each refresh, record
+the extraction date, source update date, row counts, and date coverage.
+Do not combine figures from different extracts or date windows without
+reconciling them.
+
+3. Power BI Data Model
+
+The model follows the project’s five-table design.
+
+  --------------------------------------------------------------------------
+  Table                      Purpose                 Key / Grain
+  -------------------------- ----------------------- -----------------------
+  crashes_Fact               Collision event, crash  One row per
+                             time, injuries and      collision_id
+                             fatalities              
+
+  dates_dim                  Calendar attributes     date_id
+
+  locations_dim              Borough and location    location_id
+                             attributes              
+
+  crash_vehicles_dim         Vehicle details         collision_id +
+                             associated with         vehicle_sequence
+                             collisions              
+
+  contributing_factors_dim   Reference values for    factor_id
+                             reported factors        
+  --------------------------------------------------------------------------
+
+Recommended relationships
+
+Create and validate these one-to-many relationships:
+
+1.  dates_dim[date_id] → crashes_Fact[date_id]
+2.  locations_dim[location_id] → crashes_Fact[location_id]
+3.  crashes_Fact[collision_id] → crash_vehicles_dim[collision_id]
+4.  contributing_factors_dim[factor_id] → crash_vehicles_dim[factor_id]
+
+Prefer single-direction filtering from dimensions to facts/details where
+practical. Confirm matching data types, uniqueness on the one-side keys,
+and referential integrity.
+
+Critical grain rule
+
+Crash-level and vehicle-level records have different grains:
+
+-   Count collisions using a distinct count of collision_id.
+-   Sum injury and fatality measures from crashes_Fact, where each
+    collision appears once.
+-   Count vehicle rows in crash_vehicles_dim for vehicle-level analysis.
+-   Count factor records at the vehicle/factor-record level.
+
+Do not sum collision-level injury or fatality measures after joining the
+crash table to multiple vehicle rows. A collision can have several
+vehicle records, multiplying event-level measures in a flattened join.
+
+4. Data Preparation
+
+Before creating DAX measures:
+
+1.  Import the curated SQL Server tables or approved cleaned view.
+2.  Set crash_time to the Time data type. If it is text, convert it in
+    Power Query before using HOUR().
+3.  Set full_date to the Date data type.
+4.  Set injury/fatality fields to numeric whole-number types, preserving
+    missing values as null.
+5.  Check uniqueness of collision_id in crashes_Fact.
+6.  Check uniqueness of (collision_id, vehicle_sequence) in
+    crash_vehicles_dim.
+7.  Validate dimension keys and foreign-key coverage.
+8.  Apply the project’s field-specific rules for blank, unknown, and
+    unspecified values.
+
+Do not automatically replace missing injury/fatality values with zero. A
+missing value is not necessarily a confirmed zero.
+
+5. Core DAX Measures
+
+The examples use table and column names from the project ERD. Adjust
+references if the actual Power BI model uses different names.
+
+Total Crashes
+
+    Total Crashes =
+    DISTINCTCOUNT ( crashes_Fact[collision_id] )
+
+Counts unique collision events. Use this for the main collision KPI and
+event-level charts.
+
+Total Injured
+
+    Total Injured =
+    SUM ( crashes_Fact[number_of_persons_injured] )
+
+Sums reported injured persons at the collision-event grain.
+
+Total Fatalities
+
+    Total Fatalities =
+    SUM ( crashes_Fact[number_of_persons_killed] )
+
+Sums reported deaths at the collision-event grain.
+
+Average Daily Crashes
+
+    Average Daily Crashes =
+    DIVIDE (
+        [Total Crashes],
+        DISTINCTCOUNT ( dates_dim[full_date] )
+    )
+
+Calculates average crashes per calendar date in the current filter
+context. The date dimension must be related correctly to crashes_Fact.
+If the intended metric is average per day with at least one crash, use a
+different denominator and label it clearly.
+
+Average Injuries per Crash
+
+    Average Injuries per Crash =
+    DIVIDE (
+        [Total Injured],
+        [Total Crashes]
+    )
+
+Fatal Crashes
+
+    Fatal Crashes =
+    CALCULATE (
+        [Total Crashes],
+        crashes_Fact[number_of_persons_killed] > 0
+    )
+
+Counts distinct collision events with at least one reported fatality.
+
+Fatal Crash Rate
+
+    Fatal Crash Rate =
+    DIVIDE (
+        [Fatal Crashes],
+        [Total Crashes]
+    )
+
+Format as a percentage. This is the share of collision events with at
+least one reported death, not the percentage of people killed.
+
+6. Peak Crash Hour — Dynamic DAX
+
+Peak crash hour identifies the hour with the highest number of collision
+events. The measure should respond to active report filters, such as
+date and borough.
+
+Create the Crash Hour calculated column
+
+First ensure crash_time is stored as a Time value in Power BI.
+
+    Crash Hour =
+    HOUR ( crashes_Fact[crash_time] )
+
+This produces an integer from 0 to 23.
+
+Create the Peak Crash Hour measure
+
+    Peak Crash Hour =
+    VAR HourlyCounts =
+        ADDCOLUMNS (
+            ALLSELECTED ( crashes_Fact[Crash Hour] ),
+            "@Crashes", CALCULATE ( [Total Crashes] )
+        )
+    VAR PeakRow =
+        TOPN (
+            1,
+            HourlyCounts,
+            [@Crashes], DESC,
+            crashes_Fact[Crash Hour], ASC
+        )
+    VAR PeakHour =
+        MAXX ( PeakRow, crashes_Fact[Crash Hour] )
+    VAR PeakCount =
+        MAXX ( PeakRow, [@Crashes] )
+    RETURN
+        IF (
+            ISBLANK ( PeakHour ),
+            BLANK (),
+            FORMAT ( TIME ( PeakHour, 0, 0 ), "h AM/PM" )
+                & " • "
+                & FORMAT ( PeakCount, "#,##0" )
+                & " crashes"
+        )
+
+The measure returns the busiest hour and its crash count. If two hours
+tie, the earlier hour is selected.
+
+Hourly chart setup
+
+-   X-axis: crashes_Fact[Crash Hour]
+-   Values: [Total Crashes]
+-   Sort: ascending, 0 through 23
+-   Tooltip: [Total Crashes]
+-   Card: [Peak Crash Hour]
+
+The documented Tableau snapshot reports 66,014 collisions at 4 PM and
+65,680 at 5 PM. These are historical snapshot figures, not hard-coded
+Power BI results. The measure should calculate the peak from the active
+data and filter context.
+
+7. Vehicle and Contributing-Factor Measures
+
+These measures use vehicle-level records. They must not be labelled as
+unique collision counts.
+
+Vehicle Records
+
+    Vehicle Records =
+    COUNTROWS ( crash_vehicles_dim )
+
+Counts rows in the vehicle-detail table in the current filter context.
+
+Reported Factor Records
+
+    Reported Factor Records =
+    CALCULATE (
+        COUNTROWS ( crash_vehicles_dim ),
+        FILTER (
+            crash_vehicles_dim,
+            NOT ISBLANK ( crash_vehicles_dim[factor_id] )
+        )
+    )
+
+Counts vehicle records with a populated factor key. Confirm how unknown
+or unmapped factor IDs are represented before using this measure.
+
+Recommended visuals
+
+Top Vehicle Types - Visual: horizontal bar chart. - Axis:
+crash_vehicles_dim[vehicle_type_code]. - Values: [Vehicle Records]. -
+Sort descending; optionally apply a Top N filter.
+
+Top Contributing Factors - Visual: horizontal bar chart. - Axis:
+contributing_factors_dim[factor_name]. - Values:
+[Reported Factor Records]. - Sort descending.
+
+Label these as Vehicle Records and Reported Factor Records. Do not
+describe them as unique crashes unless a distinct-collision calculation
+has been implemented and validated for that category.
+
+A contributing factor is a reported source field; it does not establish
+legal fault or prove causation.
+
+8. Recommended Power BI Report Pages
+
+Page 1 — Overview
+
+Purpose: summarize collision activity.
+
+Recommended components: - KPI cards: Total Crashes, Total Injured, Total
+Fatalities. - Average Daily Crashes and Peak Crash Hour. - Crashes by
+borough. - Crashes by hour. - Date and borough slicers.
+
+Page 2 — Time & Trends
+
+Purpose: explore when collisions occur.
+
+Recommended components: - Hourly column chart (0–23). - Peak Crash Hour
+card. - Crashes by weekday. - Monthly collision trend. - Date-range
+slicer.
+
+Page 3 — Borough & Location
+
+Purpose: compare collision activity geographically.
+
+Recommended components: - Crashes by borough. - Injuries and fatalities
+by borough. - Map using valid coordinates where available. - Location
+details and borough slicer.
+
+Check coordinate validity and missing location coverage before
+interpreting the map.
+
+Page 4 — Vehicles & Contributing Factors
+
+Purpose: examine vehicle and reported-factor detail.
+
+Recommended components: - Top vehicle types. - Reported
+contributing-factor records. - Vehicle/factor filters. - Clear labels
+explaining the vehicle-level grain.
+
+9. Validation and Quality Assurance
+
+Before publishing:
+
+-   Reconcile [Total Crashes] with SQL COUNT(DISTINCT collision_id) for
+    the same extract and date range.
+-   Reconcile injury and fatality totals with SQL aggregations from the
+    collision-level table.
+-   Confirm vehicle and factor visuals use vehicle-level record counts.
+-   Test date and borough slicers on every report page.
+-   Confirm the hourly chart sorts numerically from 0 to 23.
+-   Test Peak Crash Hour under different date and borough selections.
+-   Check missing values and unknown categories.
+-   Confirm relationships do not multiply event-level measures.
+-   Compare Power BI, Tableau, and SQL only when the underlying extract
+    and date filters match.
+
+10. Interpretation and Limitations
+
+-   The dataset contains police-reported collisions and may not
+    represent every traffic incident.
+-   NYC Open Data records are preliminary and may be amended.
+-   Missing and unknown values limit some comparisons.
+-   Reported contributing factors do not prove legal responsibility or
+    causation.
+-   Collision-level and vehicle-level records must be analyzed at their
+    correct grains.
+-   Historical KPI values must not be presented as current totals unless
+    the extract and date coverage match.
+
+11. Historical Findings in the Documented Snapshot
+
+The documented Tableau snapshot (2018-07-04 to 2026-11-06) reports:
+
+-   Peak collision volume at 4 PM: 66,014 collisions.
+-   Next highest hour: 5 PM, 65,680 collisions.
+-   Friday has the highest weekday count: 157,847.
+-   Sunday has the lowest weekday count: 125,779.
+-   October has the highest monthly count in the documented snapshot:
+    99,124 collisions.
+-   Brooklyn has the highest borough count in the documented snapshot:
+    237,425.
+
+These are historical snapshot references. Recalculate them in Power BI
+for the selected reporting period before presenting them as current
+findings.
+
+12. References
+
+-   NYC Open Data — Motor Vehicle Collisions: Crashes
+-   Microsoft Learn — DAX overview
+-   Microsoft Learn — DISTINCTCOUNT
+-   Microsoft Learn — CALCULATE
+-   Microsoft Learn — TOPN
+-   Microsoft Learn — HOUR
+
+------------------------------------------------------------------------
+
+Project: Crash Occurrences & Causation of Traffic Accidents
+Track: Data Analytics — DEPI
+Instructor: Amal Mahmoud
+Team: Noura Ibrahim Labeb · Menna Muhammad Ali · Mariem Reda Ahmed ·
+Amin Mohamed Amin · Mohamed Ahmed Abdel Fattah
 
 ---
 
