@@ -61,6 +61,7 @@ The work is split into **four independent tracks**. Each team member took the *s
 ## Python
 
 📁 `Python/Code File/NYC Analysis 2018-2026.ipynb` · Pandas, GeoPandas, SciPy, Statsmodels, Matplotlib
+📥 [Download Python Notebook](https://raw.githubusercontent.com/mohoka2006-a11y/Crash_Occurances_causation_Analysis/refs/heads/main/Python/Code%20File/NYC%20Analysis%202018-2026.ipynb)
 
 ### Cleaning
 | Step | Result |
@@ -78,12 +79,14 @@ The work is split into **four independent tracks**. Each team member took the *s
 ### Analysis
 Descriptive statistics → 9 exploratory questions (severity, hour, weekday, month, factor, vehicle type, road user) 
 
-### Key insights
-- **66.9%** of collisions have no injuries or deaths; ≈0.2% are fatal.
-- Volume peaks at **4–5 PM**, but the **fatal-crash rate peaks at 4 AM** (0.656%) — frequency and severity differ.
-- **Bicycles** (82.8%) and **motorcycles** (66.2%) have the highest injury-crash share; motorcycles also have the highest fatal share (1.96%).
-- **Motorists** suffer the most injuries (310,399); **pedestrians** the most deaths (1,002 vs 897 motorists, 169 cyclists).
-- *Lost Consciousness* and *Illness* have the highest fatal rates, but on small samples; *Unsafe Speed* has the most fatal crashes (346).
+
+### **Key Insights**
+
+- **Collision Trends:** Collisions decreased by **60% (2019–2025)**, while injuries fell by 19% and fatalities by only 6%.
+- **Frequency vs. Severity:** Collisions peak at **4–5 PM**, but fatality rates peak at **4 AM (0.656%)**.
+- **Vulnerable Road Users:** Bicycles (82.8%) and motorcycles (66.2%) have the highest injury-crash shares.
+- **Pedestrian Risk:** Pedestrians account for **46.86% of fatalities**, despite representing only 16.95% of injuries.
+- **Risk Factors & Hotspots:** Friday has the highest collision volume, Saturday the highest fatality rate, and **Unsafe Speed** records the most fatal crashes.
 
 
 ### Streamlit Dashboard
