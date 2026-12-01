@@ -87,9 +87,22 @@ Descriptive statistics → 9 exploratory questions (severity, hour, weekday, mon
 
 ### Streamlit Dashboard
 
-![Dashboard 1](Python/Streamlet_Dashboards/1.jpeg)
-![Dashboard 2](Python/Streamlet_Dashboards/2.jpeg)
-![Dashboard 3](Python/Streamlet_Dashboards/3.jpeg)
+
+### Streamlit Dashboard
+
+![Cover](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Cover.jpeg)
+
+![Overview](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Overview.jpeg)
+
+![Trend](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Trend.jpeg)
+
+![Frequency](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Frequency.jpeg)
+
+![Severity](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Severity.jpeg)
+
+![Risk Matrix](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Risk%20Matrix.jpeg)
+
+![Hotspot](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Hotspot.jpeg)
 
 ---
 
