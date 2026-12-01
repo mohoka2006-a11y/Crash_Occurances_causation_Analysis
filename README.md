@@ -85,24 +85,22 @@ Descriptive statistics → 9 exploratory questions (severity, hour, weekday, mon
 - **Motorists** suffer the most injuries (310,399); **pedestrians** the most deaths (1,002 vs 897 motorists, 169 cyclists).
 - *Lost Consciousness* and *Illness* have the highest fatal rates, but on small samples; *Unsafe Speed* has the most fatal crashes (346).
 
-### Streamlit Dashboard
-
 
 ### Streamlit Dashboard
 
-![Cover](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Cover.jpeg)
+![Cover](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Cover.png)
 
-![Overview](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Overview.jpeg)
+![Overview](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Overview.png)
 
-![Trend](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Trend.jpeg)
+![Trend](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Trend.png)
 
-![Frequency](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Frequency.jpeg)
+![Frequency](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Frequency.png)
 
-![Severity](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Severity.jpeg)
+![Severity](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Severity.png)
 
-![Risk Matrix](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Risk%20Matrix.jpeg)
+![Risk Matrix](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Risk%20Matrix.png)
 
-![Hotspot](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Hotspot.jpeg)
+![Hotspot](Python/Code%20File/Streamlit%20Dashboard/Streamlit%20Dashbord%20Screenshot/Hotspot.png)
 
 ---
 
