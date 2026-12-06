@@ -10,9 +10,8 @@ The workbook is hosted in Releases because of its size (~73 MB).
 - **Trends:** monthly trend, injuries/deaths by borough and vehicle type, factors
 
 ## Screenshots
-![Cover_Page](Cover_Page.png)
-![Overview](Overview.png)
-![Trends](Trends.png)
-
+![Cover](Tableau/Dashboards_Screenshots/Cover_Page.png)
+![Overview](Tableau/Dashboards_Screenshots/Overview.png)
+![Trends](Tableau/Dashboards_Screenshots/Trends.png)
 ## Notes
 - Data covers 2018-07-04 → 2026-11-06.
